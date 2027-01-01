@@ -49,10 +49,9 @@ window.SITE = {
   /* ---------- PROGRAM DEALS: ANY 3, OR ALL 5 ----------
      Set showBundle to true to show the deals on the website and in
      the app, or false to hide them everywhere.
-     Keep it false until both checkouts below exist and work.
      Each price is also set in its own checkout in Checkout Page, so if
      you change one, change it in both places.                         */
-  showBundle:  false,
+  showBundle:  true,
   bundlePrice: 99,
   bundleLink:  "https://dzraegabrielle.checkoutpage.com/any-3-programs",
   allPrice:    185,
@@ -177,7 +176,7 @@ window.SITE = {
     },
     {
       q: "Can I buy more than one program at once?",
-      a: "Yes. Tap “Get the program” or “Add to cart” on each program you want, then check out once for all of them."
+      a: "Yes. Pick any 3 programs for $99, or get all 5 for $185. Tap “Add to cart” on each one you want, then check out once for all of them."
     },
     {
       q: "Do I have to cut out foods I love?",
