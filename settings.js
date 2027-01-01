@@ -19,7 +19,7 @@ window.SITE = {
 
 
   /* ---------- SALE BANNER (top of the page) ----------
-     showSale: true  = show the banner,  false = hide it.
+     Set showSale to true to show the banner, or false to hide it.
      The banner also hides itself automatically after saleEnds.
      Date format: "YEAR-MONTH-DAY"                                    */
   showSale:  true,
@@ -44,6 +44,19 @@ window.SITE = {
      price, change it in that checkout too.                            */
   showCart:  true,
   cartLink:  "https://dzraegabrielle.checkoutpage.com/your-programs",
+
+
+  /* ---------- PROGRAM DEALS: ANY 3, OR ALL 5 ----------
+     Set showBundle to true to show the deals on the website and in
+     the app, or false to hide them everywhere.
+     Keep it false until both checkouts below exist and work.
+     Each price is also set in its own checkout in Checkout Page, so if
+     you change one, change it in both places.                         */
+  showBundle:  false,
+  bundlePrice: 99,
+  bundleLink:  "https://dzraegabrielle.checkoutpage.com/any-3-programs",
+  allPrice:    185,
+  allLink:     "https://dzraegabrielle.checkoutpage.com/all-5-programs",
 
 
   /* ---------- PROGRAMS ----------

@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261223b">
+<link rel="stylesheet" href="style.css?v=20270101a">
 <!-- Always load fresh settings, so a change shows up for returning visitors without clearing anything. -->
 <script>document.write('<script src="settings.js?t=' + Math.floor(Date.now() / 60000) + '"><\/script>');</script>
 </head>
@@ -26,6 +26,10 @@
   <button type="button" class="sale-code" id="saleCode" aria-label="Copy discount code"></button>
   <span class="sale-end">Ends in <span id="saleCountdown"></span></span>
 </div>
+
+<button type="button" id="deal" class="sale deal" data-deal hidden>
+  <span>Any 3 programs for <b data-deal-price></b><span data-all hidden>, all 5 for <b data-all-price></b></span></span><span class="deal-go">Pick yours →</span>
+</button>
 
 <header class="nav" id="nav">
   <div class="wrap nav-in">
@@ -111,6 +115,12 @@
       <p class="kicker">The programs</p>
       <h2>What's your goal?</h2>
       <p class="sec-sub">Choose one or add a few. Every program is a complete 12-week plan you open on your phone and simply follow.</p>
+    </div>
+
+    <div class="deal-card" id="dealCard" hidden>
+      <span><b>Any 3 programs for <span data-deal-price></span></b><small data-deal-save></small></span>
+      <span class="deal-btns"><button type="button" class="btn btn-dark" data-deal>Pick your 3 <span class="arr">→</span></button>
+      <button type="button" class="btn deal-all" id="dealAll" data-all hidden><span>Get all 5 for <span data-all-price></span></span></button></span>
     </div>
 
     <div class="prog-shell">
@@ -310,7 +320,7 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="site.js?v=20261223b"></script>
+<script src="site.js?v=20270101a"></script>
 <script src="https://assets.checkoutpage.co/overlay.js" async></script>
 </body>
 </html>

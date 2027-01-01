@@ -111,6 +111,9 @@
   });
 
   /* ---- Shopping cart: pick several programs, pay once ---- */
+  // Any three programs for one price. It has its own checkout, and discount codes don't apply to it.
+  var dealPrice = parseFloat(S.bundlePrice), dealOn = cartOn && S.showBundle === true && dealPrice > 0 && /^https:\/\//.test(S.bundleLink || '') && programs.filter(inCartList).length >= 3;
+  var sold = programs.filter(inCartList).length, allPrice = parseFloat(S.allPrice), allOn = dealOn && allPrice > 0 && /^https:\/\//.test(S.allLink || '');
   if (cartOn) {
     var KEY = 'dzrae-cart', cartEl = $('cart'), cart = [];
     var byCode = function (c) { return programs.filter(function (p) { return inCartList(p) && p.cartCode === c; })[0]; };
@@ -123,10 +126,17 @@
       if (saleOn) q.push('coupon=' + encodeURIComponent(S.saleCode));
       return S.cartLink + (S.cartLink.indexOf('?') < 0 ? '?' : '&') + q.join('&');
     };
+    // The set is named in the order the programs are listed, so each group of three has one name.
+    var dealUrl = function () {
+      return S.bundleLink + (S.bundleLink.indexOf('?') < 0 ? '?' : '&') + 'programs=' + programs.filter(function (p) { return cart.indexOf(p.cartCode) >= 0; }).map(function (p) { return p.cartCode; }).join('_');
+    };
     var draw = function () {
       var items = cart.map(byCode), rest = programs.filter(function (p) { return inCartList(p) && cart.indexOf(p.cartCode) < 0; });
       var sum = items.reduce(function (t, p) { return t + parseFloat(p.price); }, 0);
       var pct = saleOn ? parseFloat(S.salePercent) || 0 : 0, off = Math.round(sum * pct) / 100;
+      var deal = dealOn && items.length === 3 && sum - off > dealPrice;
+      var whole = allOn && items.length === sold && sum - off > allPrice, special = deal ? dealPrice : whole ? allPrice : 0;
+      if (special) off = 0;
       $('cartBtn').hidden = false;
       $('cartBtn').setAttribute('aria-label', 'Open cart, ' + items.length + (items.length === 1 ? ' program' : ' programs'));
       $('cartCount').hidden = !items.length;
@@ -145,11 +155,16 @@
           return '<li><div><b>' + esc(p.name) + '</b><small>I want to ' + esc(p.goal) + '</small></div><span>' + money(parseFloat(p.price)) + '</span>' +
             '<button type="button" data-put="' + esc(p.cartCode) + '" aria-label="Add ' + esc(p.name) + '">Add</button></li>';
         }).join('') + '</ul>' : '');
+      var hint = !dealOn || special ? '' : items.length < 3 ? '<b>Any 3 programs for ' + money(dealPrice) + '.</b> ' + (items.length ? 'Add ' + (3 - items.length) + ' more to get the deal.' : 'Pick the three you want.') :
+        items.length > 3 && allOn && items.length < sold ? '<b>All ' + sold + ' programs for ' + money(allPrice) + '.</b> Add ' + (sold - items.length) + ' more to get it, or keep any 3 for ' + money(dealPrice) + '.' :
+        items.length > 3 ? '<b>The ' + money(dealPrice) + ' deal is for any 3 programs.</b> Take ' + (items.length === 4 ? 'one' : 'two') + ' out to get it.' : '';
+      if (hint) $('cartBody').innerHTML = '<p class="cart-deal">' + hint + '</p>' + $('cartBody').innerHTML;
       $('cartFoot').innerHTML = !items.length ? '' :
+        (special ? '<p class="cart-line"><span>Subtotal</span><span>' + money(sum) + '</span></p><p class="cart-line cart-off"><span>' + (deal ? 'Any 3' : 'All ' + sold) + ' for ' + money(special) + '</span><span>-' + money(sum - special) + '</span></p>' : '') +
         (off ? '<p class="cart-line"><span>Subtotal</span><span>' + money(sum) + '</span></p>' +
           '<p class="cart-line cart-off"><span>Code ' + esc(S.saleCode) + ' (' + pct + '% off)</span><span>-' + money(off) + '</span></p>' : '') +
-        '<p class="cart-line cart-total"><span>Total</span><span>' + money(sum - off) + '</span></p>' +
-        '<a class="btn btn-pink btn-lg' + popupClass({ buyLink: S.cartLink }) + '" id="cartGo" href="' + esc(cartUrl()) + '" target="_blank" rel="noopener">Check out <span class="arr">→</span></a>' +
+        '<p class="cart-line cart-total"><span>Total</span><span>' + money(special || sum - off) + '</span></p>' +
+        '<a class="btn btn-pink btn-lg' + popupClass({ buyLink: S.cartLink }) + '" id="cartGo" href="' + esc(deal ? dealUrl() : whole ? S.allLink : cartUrl()) + '" target="_blank" rel="noopener">Check out <span class="arr">→</span></a>' +
         '<p class="cart-note">One secure payment. Every program is sent to your email.</p>';
     };
     var save = function () { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} draw(); };
@@ -164,6 +179,22 @@
     });
 
     $('cartBtn').addEventListener('click', openCart);
+    if (dealOn) {
+      var top3 = programs.filter(inCartList).map(function (p) { return parseFloat(p.price); }).sort(function (a, b) { return b - a; }).slice(0, 3).reduce(function (t, n) { return t + n; }, 0) - dealPrice;
+      document.querySelectorAll('[data-deal-price]').forEach(function (el) { el.textContent = money(dealPrice); });
+      document.querySelectorAll('[data-deal-save]').forEach(function (el) { el.textContent = 'Mix and match.' + (top3 > 0 ? ' Save up to ' + money(top3) + '.' : ''); });
+      $('dealCard').hidden = false;
+      if (allOn) {
+        document.querySelectorAll('[data-all-price]').forEach(function (el) { el.textContent = money(allPrice); });
+        document.querySelectorAll('[data-all]').forEach(function (el) { el.hidden = false; });
+        $('dealAll').addEventListener('click', function () { cart = programs.filter(inCartList).map(function (p) { return p.cartCode; }); save(); openCart(); });
+      }
+      document.querySelectorAll('[data-deal]').forEach(function (b) {
+        // A sale with its own code keeps the top bar to itself.
+        if (b.id === 'deal') { if (saleOn) return; document.body.classList.add('has-sale'); }
+        b.hidden = false; b.addEventListener('click', openCart);
+      });
+    }
     $('cartClose').addEventListener('click', function () { cartEl.close(); });
     cartEl.addEventListener('close', function () { document.documentElement.classList.remove('cart-open'); });
     stage.addEventListener('click', function (e) {
